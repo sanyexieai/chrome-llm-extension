@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 450px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .container { background: white; border-radius: 12px; margin: 15px; padding: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0; }
+    .section:last-child { border-bottom: none; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 8px 0;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    button {
+      padding: 10px 16px;
+      margin: 5px 5px 5px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    button:active { transform: translateY(0); }
+    .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+    .btn-secondary { background: #f0f0f0; color: #333; }
+    .btn-danger { background: #ff4757; color: white; }
+    .btn-success { background: #2ed573; color: white; }
+    .menu-item {
+      border: 2px solid #f0f0f0;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+    .menu-item:hover { border-color: #667eea; background: white; }
+    .menu-item.disabled { opacity: 0.5; }
+    .menu-item strong { color: #667eea; font-size: 15px; }
+    .menu-item .actions { margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap; }
+    .menu-item .actions button { font-size: 12px; padding: 6px 12px; }
+    #menuEditor {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border: 2px solid #667eea;
+    }
+    #menuEditor h4 { color: #667eea; margin-bottom: 15px; }
+    .debug-section {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+    .debug-section pre { margin: 5px 0; white-space: pre-wrap; word-wrap: break-word; }
+    .debug-section .error { color: #ff6b6b; }
+    .debug-section .success { color: #51cf66; }
+    .debug-section .info { color: #74c0fc; }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .badge-notion { background: #f0f0f0; color: #333; }
+    .badge-blog { background: #ffd43b; color: #333; }
+    .badge-api { background: #74c0fc; color: #fff; }
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      margin-left: 10px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #667eea; }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .empty-state { color: #999; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3>⚙️ LLM Configuration</h3>
+    <div class="section">
+      <input type="text" id="llmEndpoint" placeholder="LLM API Endpoint (e.g., https://api.openai.com/v1/chat/completions)">
+      <input type="password" id="llmApiKey" placeholder="API Key">
+      <input type="text" id="llmModel" placeholder="Model (e.g., gpt-4)">
+      <button class="btn-primary" id="saveLLM">💾 Save Configuration</button>
+      <button class="btn-secondary" id="testLLM">🧪 Test Connection</button>
+    </div>
+
+    <h3>📋 Context Menus</h3>
+    <div class="section">
+      <div id="menuList"></div>
+      <button class="btn-success" id="addMenu">➕ Add New Menu</button>
+    </div>
+
+    <div id="menuEditor" style="display:none;">
+      <h4>✏️ Edit Menu Item</h4>
+      <input type="text" id="menuTitle" placeholder="Menu Title (e.g., Save to Notion)">
+      <textarea id="menuPrompt" placeholder="LLM Prompt (e.g., Summarize this content and format it nicely)" rows="3"></textarea>
+      <select id="menuAction">
+        <option value="notion">📝 Notion</option>
+        <option value="blog">📰 Blog</option>
+        <option value="api">🔌 Custom API</option>
+      </select>
+      <div id="notionConfig" style="display:none;">
+        <input type="password" id="notionToken" placeholder="Notion Integration Token">
+        <input type="text" id="notionDb" placeholder="Database ID">
+      </div>
+      <div id="blogConfig" style="display:none;">
+        <input type="text" id="blogEndpoint" placeholder="Blog API Endpoint">
+        <input type="password" id="blogApiKey" placeholder="Blog API Key">
+      </div>
+      <div id="apiConfig" style="display:none;">
+        <input type="text" id="apiEndpoint" placeholder="API Endpoint URL">
+        <textarea id="apiHeaders" placeholder='Custom Headers (JSON format, e.g., {"Authorization": "Bearer token"})' rows="2"></textarea>
+      </div>
+      <button class="btn-primary" id="saveMenu">💾 Save Menu</button>
+      <button class="btn-secondary" id="cancelMenu">❌ Cancel</button>
+    </div>
+
+    <h3>
+      🐛 Debug Console
+      <label class="toggle">
+        <input type="checkbox" id="debugToggle">
+        <span class="slider"></span>
+      </label>
+    </h3>
+    <div class="debug-section" id="debugConsole"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
